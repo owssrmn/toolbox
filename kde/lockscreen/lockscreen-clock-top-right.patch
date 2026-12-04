@@ -1,0 +1,49 @@
+--- a/LockScreenUi.qml
++++ b/LockScreenUi.qml
+@@ -225,13 +225,41 @@
+             }
+         }
+ 
++        FontMetrics {
++            id: clockTimeFontMetrics
++            font: clock.children.length > 0
++                ? clock.children[0].font
++                : Kirigami.Theme.defaultFont
++        }
++
+         Clock {
+             id: clock
+             property Item shadow: clockShadow
++            readonly property int timeOffset: 12
+-            visible: y > 0 && config.alwaysShowClock
+-            anchors.horizontalCenter: parent.horizontalCenter
+-            y: (mainBlock.userList.y + mainStack.y)/2 - height/2
+-            Layout.alignment: Qt.AlignBaseline
++            visible: config.alwaysShowClock
++            anchors {
++                top: parent.top
++                right: parent.right
++                topMargin: {
++                    if (clock.children.length === 0) {
++                        return 16;
++                    }
++                    const timeLabel = clock.children[0];
++                    const glyphBounds = clockTimeFontMetrics.tightBoundingRect(timeLabel.text);
++                    return 16 - timeLabel.baselineOffset - glyphBounds.y;
++                }
++                rightMargin: 16
++            }
++
++            Component.onCompleted: {
++                if (children.length >= 2) {
++                    children[0].Layout.alignment = Qt.AlignRight;
++                    children[0].Layout.rightMargin = timeOffset;
++                    children[0].Layout.topMargin = timeOffset;
++                    children[1].Layout.alignment = Qt.AlignRight;
++                    spacing -= timeOffset;
++                }
++            }
+         }
+ 
+         ListModel {
+             id: users
