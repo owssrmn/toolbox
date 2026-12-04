@@ -1,6 +1,7 @@
 #!/usr/bin/ksh93
+# vim: set ft=sh:
 
-typeset -r s_version="0.50"
+typeset -r s_version="0.51"
 typeset -r s_authors="Ononole Wasserman, https://dmco.ru"
 typeset -r s_program_name="${0##*/}"
 typeset -r p_lock_dir="/var/run/clearswap.lock"
@@ -22,6 +23,7 @@ typeset -r p_lock_dir="/var/run/clearswap.lock"
 # 0.50 - improved paging space usage table; made signal cleanup direct and
 #        non-interruptible; hardened locale and locking; added explicit
 #        diagnostics for swapoff I/O errors
+# 0.51 - added fancy syntax highlighting for gh
 #
 # exit code matrix
 #  0 - OK
