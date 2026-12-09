@@ -1,0 +1,17 @@
+:root {
+    --border-radius-xsmall: 0px !important;
+    --border-radius-small: 0px !important;
+    --border-radius-medium: 0px !important;
+    --border-radius-large: 0px !important;
+    --border-radius-xlarge: 0px !important;
+    --border-radius-circle: 0px !important;
+    --tab-border-radius: 0px !important;
+    --toolbarbutton-border-radius: 0px !important;
+    --arrowpanel-border-radius: 0px !important;
+}
+
+.tab-background,
+#urlbar-background,
+#searchbar {
+    border-radius: 0px !important;
+}
