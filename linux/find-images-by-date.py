@@ -94,7 +94,7 @@ def main():
     parser = argparse.ArgumentParser(
         description="Найти изображения по дате и показать относительные пути по дням.",
         epilog=(
-            "Формат дат ГГГГ-ММ-ДД, обе границы включены. ДАТА_ОТ должна быть раньше ДАТЫ_ДО. "
+            "Формат дат ГГГГ-ММ-ДД, обе границы включены. Для поиска за один день укажи его дважды. "
             "EXF — EXIF DateTimeOriginal, NTS — дата в имени, MTM — время изменения файла (mtime). "
             "В именах распознаются календарные даты и Unix timestamps. "
             "Требуется ExifTool."
@@ -104,8 +104,8 @@ def main():
     parser.add_argument("start", metavar="ДАТА_ОТ", type=date.fromisoformat)
     parser.add_argument("end", metavar="ДАТА_ДО", type=date.fromisoformat)
     args = parser.parse_args()
-    if args.start >= args.end:
-        parser.error("ДАТА_ОТ должна быть раньше ДАТЫ_ДО")
+    if args.start > args.end:
+        parser.error("ДАТА_ОТ должна быть раньше ДАТЫ_ДО или совпадать с ней")
 
     root = args.root.resolve()
     if not root.is_dir():
