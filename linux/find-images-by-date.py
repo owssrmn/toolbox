@@ -47,7 +47,7 @@ def image_batches(root, on_error):
                 yield batch
                 batch = {}
                 batch_bytes = 0
-            batch[path] = info.st_ctime_ns // 1_000_000_000
+            batch[path] = info.st_mtime_ns // 1_000_000_000
             batch_bytes += path_bytes
 
     if batch:
@@ -94,8 +94,8 @@ def main():
     parser = argparse.ArgumentParser(
         description="Найти изображения по дате и показать относительные пути по дням.",
         epilog=(
-            "Формат дат ГГГГ-ММ-ДД, обе границы включены. "
-            "EXF — EXIF DateTimeOriginal, NTS — дата в имени, CTM — Linux ctime. "
+            "Формат дат ГГГГ-ММ-ДД, обе границы включены. ДАТА_ОТ должна быть раньше ДАТЫ_ДО. "
+            "EXF — EXIF DateTimeOriginal, NTS — дата в имени, MTM — время изменения файла (mtime). "
             "В именах распознаются календарные даты и Unix timestamps. "
             "Требуется ExifTool."
         ),
@@ -104,8 +104,8 @@ def main():
     parser.add_argument("start", metavar="ДАТА_ОТ", type=date.fromisoformat)
     parser.add_argument("end", metavar="ДАТА_ДО", type=date.fromisoformat)
     args = parser.parse_args()
-    if args.start > args.end:
-        parser.error("ДАТА_ОТ должна быть раньше ДАТЫ_ДО или совпадать с ней")
+    if args.start >= args.end:
+        parser.error("ДАТА_ОТ должна быть раньше ДАТЫ_ДО")
 
     root = args.root.resolve()
     if not root.is_dir():
@@ -129,7 +129,7 @@ def main():
             report_error(error)
             exif = {}
 
-        for path, ctime in batch.items():
+        for path, mtime in batch.items():
             taken = exif.get(path)
             if taken is not None:
                 source = "EXF"
@@ -138,8 +138,8 @@ def main():
                 if taken is not None:
                     source = "NTS"
                 else:
-                    taken = date.fromtimestamp(ctime)
-                    source = "CTM"
+                    taken = date.fromtimestamp(mtime)
+                    source = "MTM"
 
             if args.start <= taken <= args.end:
                 matches.append((taken, os.path.relpath(path, root), source))
